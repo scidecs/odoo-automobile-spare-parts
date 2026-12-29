@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_parts_reorder" model="ir.actions.report">
+        <field name="name">Reorder List</field>
+        <field name="model">parts.reorder</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_spare_parts.reorder_list</field>
+        <field name="binding_model_id" ref="model_parts_reorder"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="reorder_list">
+        <t t-call="web.html_container"><t t-call="web.internal_layout"><div class="page">
+            <h2>Reorder List</h2>
+            <t t-foreach="docs.by_supplier()" t-as="lines"><t t-if="lines">
+                <h4 class="mt-4" t-out="lines[0].supplier_id.display_name or 'No supplier'"/>
+                <table class="table table-sm"><thead><tr><th>Part</th><th>Shop</th><th class="text-end">On Hand</th><th class="text-end">Minimum</th><th class="text-end">Requests</th><th class="text-end">To Order</th></tr></thead>
+                    <tbody><tr t-foreach="lines" t-as="line"><td><span t-field="line.product_id"/></td><td><span t-field="line.shop_id"/></td><td class="text-end"><span t-field="line.on_hand"/></td><td class="text-end"><span t-field="line.min_qty"/></td><td class="text-end"><span t-field="line.lost_count"/></td><td class="text-end"><b t-field="line.quantity"/></td></tr></tbody></table>
+            </t></t>
+        </div></t></t>
+    </template>
+    <record id="report_parts_return" model="ir.actions.report">
+        <field name="name">Return Slip</field>
+        <field name="model">parts.return</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_spare_parts.return_slip</field>
+        <field name="binding_model_id" ref="model_parts_return"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="return_slip">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+            <h2><span t-field="o.kind"/> <span t-field="o.name"/></h2>
+            <table class="table table-sm mt-4"><tbody>
+                <tr><th>Customer</th><td><span t-field="o.partner_id"/></td></tr>
+                <tr><th>Part</th><td><span t-field="o.product_id"/></td></tr>
+                <tr><th>Quantity</th><td><span t-field="o.quantity"/></td></tr>
+                <tr><th>Sale</th><td><span t-field="o.order_id"/>, <span t-field="o.sold_on"/></td></tr>
+                <tr><th>Came in on</th><td><span t-field="o.date"/></td></tr>
+                <tr><th>Reason</th><td><span t-field="o.reason"/></td></tr>
+                <tr t-if="o.note"><th>What is wrong</th><td><span t-field="o.note"/></td></tr>
+                <tr><th>Status</th><td><span t-field="o.state"/></td></tr>
+                <tr t-if="o.credit_ids"><th>Credit note</th><td t-out="', '.join(o.sudo().credit_ids.mapped('name'))"/></tr>
+            </tbody></table>
+        </div></t></t></t>
+    </template>
+</odoo>

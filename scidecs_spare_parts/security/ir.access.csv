@@ -1,0 +1,37 @@
+id,name,model_id,group_id/id,operation,domain
+access_parts_usage_settings_system,parts.usage.settings system,parts.usage.settings,base.group_system,crud,
+access_parts_shop_user,parts.shop user,parts.shop,base.group_user,r,
+access_parts_shop_manager,parts.shop manager,parts.shop,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_brand_user,parts.brand user,parts.brand,base.group_user,r,
+access_parts_brand_manager,parts.brand manager,parts.brand,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_make_user,parts.make user,parts.make,base.group_user,r,
+access_parts_make_manager,parts.make manager,parts.make,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_model_user,parts.model user,parts.model,base.group_user,r,
+access_parts_model_manager,parts.model manager,parts.model,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_engine_user,parts.engine user,parts.engine,base.group_user,r,
+access_parts_engine_manager,parts.engine manager,parts.engine,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_number_user,parts.number user,parts.number,base.group_user,r,
+access_parts_number_manager,parts.number manager,parts.number,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_fitment_user,parts.fitment user,parts.fitment,base.group_user,r,
+access_parts_fitment_manager,parts.fitment manager,parts.fitment,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_place_user,parts.place user,parts.place,base.group_user,r,
+access_parts_place_manager,parts.place manager,parts.place,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_lost_reason_seller,parts.lost.reason seller,parts.lost.reason,scidecs_spare_parts.group_parts_seller,r,
+access_parts_lost_reason_manager,parts.lost.reason manager,parts.lost.reason,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_lost_seller,parts.lost seller,parts.lost,scidecs_spare_parts.group_parts_seller,cru,
+access_parts_lost_manager,parts.lost manager,parts.lost,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_core_seller,parts.core seller,parts.core,scidecs_spare_parts.group_parts_seller,r,
+access_parts_return_seller,parts.return seller,parts.return,scidecs_spare_parts.group_parts_seller,cru,
+access_parts_return_manager,parts.return manager,parts.return,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_reorder_manager,parts.reorder manager,parts.reorder,scidecs_spare_parts.group_parts_manager,crud,
+access_parts_core_back_seller,parts.core.back seller,parts.core.back,scidecs_spare_parts.group_parts_seller,cru,
+access_parts_import_manager,parts.import manager,parts.import,scidecs_spare_parts.group_parts_manager,cru,
+access_parts_import_problem_manager,parts.import.problem manager,parts.import.problem,scidecs_spare_parts.group_parts_manager,crud,
+rule_parts_shop_company,parts.shop company,parts.shop,,crud,"[('company_id', 'in', company_ids)]"
+rule_parts_place_company,parts.place company,parts.place,,crud,"[('company_id', 'in', company_ids)]"
+rule_parts_lost_company,parts.lost company,parts.lost,,crud,"[('company_id', 'in', company_ids)]"
+rule_parts_core_company,parts.core company,parts.core,,crud,"[('company_id', 'in', company_ids)]"
+rule_parts_return_company,parts.return company,parts.return,,crud,"[('company_id', 'in', company_ids)]"
+rule_parts_reorder_company,parts.reorder company,parts.reorder,,crud,"[('company_id', 'in', company_ids)]"
+rule_parts_number_company,parts.number company,parts.number,,crud,"['|', ('product_tmpl_id.company_id', '=', False), ('product_tmpl_id.company_id', 'parent_of', company_ids)]"
+rule_parts_fitment_company,parts.fitment company,parts.fitment,,crud,"['|', ('product_tmpl_id.company_id', '=', False), ('product_tmpl_id.company_id', 'parent_of', company_ids)]"
