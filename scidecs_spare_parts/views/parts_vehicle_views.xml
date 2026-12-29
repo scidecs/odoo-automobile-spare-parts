@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parts_make_form" model="ir.ui.view">
+        <field name="name">parts.make.form</field>
+        <field name="model">parts.make</field>
+        <field name="arch" type="xml">
+            <form string="Make"><sheet>
+                <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="Make of the vehicle"/></h1></div>
+                <group><field name="active" invisible="1"/></group>
+                <field name="model_ids"><list editable="bottom"><field name="name"/><field name="year_from" widget="parts_year"/><field name="year_to" widget="parts_year"/><button name="action_open_form" type="object" string="Engines" class="btn-link"/></list></field>
+            </sheet></form>
+        </field>
+    </record>
+    <record id="view_parts_make_list" model="ir.ui.view">
+        <field name="name">parts.make.list</field>
+        <field name="model">parts.make</field>
+        <field name="arch" type="xml">
+            <list string="Makes"><field name="name"/><field name="model_count"/></list>
+        </field>
+    </record>
+    <record id="view_parts_model_form" model="ir.ui.view">
+        <field name="name">parts.model.form</field>
+        <field name="model">parts.model</field>
+        <field name="arch" type="xml">
+            <form string="Model"><sheet>
+                <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="Model"/></h1></div>
+                <group><group><field name="make_id"/><field name="active" invisible="1"/></group>
+                <group><field name="year_from" widget="parts_year"/><field name="year_to" widget="parts_year"/><field name="fitment_count"/></group></group>
+                <field name="engine_ids"><list editable="bottom"><field name="name"/></list></field>
+            </sheet></form>
+        </field>
+    </record>
+    <record id="view_parts_model_list" model="ir.ui.view">
+        <field name="name">parts.model.list</field>
+        <field name="model">parts.model</field>
+        <field name="arch" type="xml">
+            <list string="Models" expand="1"><field name="make_id"/><field name="name"/><field name="year_from" widget="parts_year"/><field name="year_to" widget="parts_year"/><field name="engine_ids" widget="many2many_tags" optional="show"/></list>
+        </field>
+    </record>
+    <record id="view_parts_model_search" model="ir.ui.view">
+        <field name="name">parts.model.search</field>
+        <field name="model">parts.model</field>
+        <field name="arch" type="xml">
+            <search><field name="name"/><field name="make_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/><group><filter name="by_make" string="Make" context="{'group_by': 'make_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_parts_brand_list" model="ir.ui.view">
+        <field name="name">parts.brand.list</field>
+        <field name="model">parts.brand</field>
+        <field name="arch" type="xml">
+            <list string="Part Brands" editable="bottom"><field name="name"/></list>
+        </field>
+    </record>
+    <record id="action_parts_model" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">parts.model</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_make': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the vehicles you sell parts for</p><p>Make, model, years and engines. A spreadsheet import adds them together with your parts.</p></field>
+    </record>
+    <record id="action_parts_make" model="ir.actions.act_window">
+        <field name="name">Makes</field>
+        <field name="res_model">parts.make</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No makes yet</p><p>Add a make, or import a spreadsheet.</p></field>
+    </record>
+    <record id="action_parts_brand" model="ir.actions.act_window">
+        <field name="name">Part Brands</field>
+        <field name="res_model">parts.brand</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No brands yet</p><p>Brands of the parts you sell.</p></field>
+    </record>
+</odoo>
