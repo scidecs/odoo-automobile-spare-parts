@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parts_core_back_form" model="ir.ui.view">
+        <field name="name">parts.core.back.form</field>
+        <field name="model">parts.core.back</field>
+        <field name="arch" type="xml">
+            <form string="Old Part Came Back">
+                <field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="shop_id" invisible="1"/>
+                <group><field name="core_id"/><field name="open_qty"/><field name="last_day"/><field name="quantity"/><field name="amount"/><field name="journal_id" widget="selection"/></group>
+                <p class="text-muted">A credit note is made from the invoice, with the same tax. Without a journal the credit stays on the customer's account.</p>
+                <footer><button name="action_confirm" type="object" string="Give Deposit Back" class="btn-primary"/><button string="Cancel" special="cancel" class="btn-secondary"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_parts_core_form" model="ir.ui.view">
+        <field name="name">parts.core.form</field>
+        <field name="model">parts.core</field>
+        <field name="arch" type="xml">
+            <form string="Core Deposit" create="0" edit="0" delete="0">
+                <header><button name="action_take_back" type="object" string="Old Part Came Back" class="btn-primary" invisible="state != 'open'"/><field name="state" widget="statusbar" statusbar_visible="waiting,open,done"/></header>
+                <sheet><group><group><field name="product_id"/><field name="partner_id"/><field name="order_id"/><field name="date"/><field name="last_day"/></group>
+                <group><field name="quantity"/><field name="returned_qty"/><field name="open_qty"/><field name="amount"/><field name="open_amount"/><field name="shop_id"/><field name="currency_id" invisible="1"/></group></group>
+                <field name="credit_ids"><list><field name="name"/><field name="invoice_date"/><field name="amount_total"/><field name="payment_state"/></list></field></sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_parts_core_list" model="ir.ui.view">
+        <field name="name">parts.core.list</field>
+        <field name="model">parts.core</field>
+        <field name="arch" type="xml">
+            <list string="Core Deposits" create="0" edit="0" delete="0" decoration-danger="state == 'open' and last_day and last_day &lt; current_date"><field name="date"/><field name="product_id"/><field name="partner_id"/><field name="order_id"/><field name="open_qty"/><field name="open_amount" sum="Held"/><field name="last_day"/><field name="state" widget="badge" decoration-warning="state == 'open'" decoration-success="state == 'done'"/><field name="shop_id" optional="hide"/><field name="company_id" groups="base.group_multi_company" optional="hide"/><field name="currency_id" column_invisible="1"/><button name="action_take_back" type="object" string="Came Back" class="btn-link" invisible="state != 'open'"/></list>
+        </field>
+    </record>
+    <record id="view_parts_core_search" model="ir.ui.view">
+        <field name="name">parts.core.search</field>
+        <field name="model">parts.core</field>
+        <field name="arch" type="xml">
+            <search><field name="partner_id"/><field name="product_id"/><field name="order_id"/>
+                <filter name="open" string="Old Part Expected" domain="[('state', '=', 'open')]"/>
+                <filter name="late" string="Past the Last Day" domain="[('state', '=', 'open'), ('last_day', '&lt;', context_today().strftime('%Y-%m-%d'))]"/><group><filter name="by_customer" string="Customer" context="{'group_by': 'partner_id'}"/><filter name="by_part" string="Part" context="{'group_by': 'product_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_parts_core" model="ir.actions.act_window">
+        <field name="name">Core Deposits</field>
+        <field name="res_model">parts.core</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No deposits out</p><p>Set a core deposit on a part. It is charged when the part is sold and given back when the old one comes in.</p></field>
+    </record>
+    <record id="view_parts_return_form" model="ir.ui.view">
+        <field name="name">parts.return.form</field>
+        <field name="model">parts.return</field>
+        <field name="arch" type="xml">
+            <form string="Return or Claim">
+                <header>
+                    <button name="action_accept" type="object" string="Accept" class="btn-primary" invisible="state != 'draft'" confirm="Accept this? Stock and credit note are made now."/>
+                    <button name="action_refuse" type="object" string="Refuse" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not late or state != 'draft'">After the last day. A manager can still accept it.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
+                            <field name="order_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="sale_line_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="quantity" readonly="state != 'draft'"/>
+                            <field name="possible_qty" invisible="state != 'draft'"/>
+                            <field name="reason" readonly="state != 'draft'"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="sold_on"/><field name="last_day"/><field name="late" invisible="1"/>
+                            <field name="settle" readonly="state != 'draft'"/>
+                            <field name="goods" readonly="state != 'draft'"/>
+                            <field name="journal_id" widget="selection" invisible="settle != 'credit'" readonly="state != 'draft'"/>
+                            <field name="has_core" invisible="1"/>
+                            <field name="with_core" invisible="not has_core or settle != 'credit' or state != 'draft'"/>
+                            <field name="shop_id" readonly="state != 'draft'"/>
+                            <field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="product_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group><field name="note" placeholder="What is wrong with the part? Needed when you refuse."/></group>
+                    <group string="At the Supplier" invisible="kind != 'warranty'">
+                        <group><field name="supplier_id"/><field name="supplier_state"/></group>
+                        <group><field name="supplier_sent_on"/><field name="supplier_amount"/></group>
+                    </group>
+                    <group string="Result" invisible="state == 'draft'">
+                        <group><field name="decided_by_id"/><field name="decided_on"/></group>
+                        <group><field name="credit_ids" widget="many2many_tags" invisible="state != 'done'"/><field name="picking_ids" widget="many2many_tags" invisible="state != 'done'"/></group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_parts_return_list" model="ir.ui.view">
+        <field name="name">parts.return.list</field>
+        <field name="model">parts.return</field>
+        <field name="arch" type="xml">
+            <list string="Returns and Claims"><field name="name"/><field name="date"/><field name="kind"/><field name="product_id"/><field name="quantity"/><field name="partner_id"/><field name="reason"/><field name="settle" optional="show"/><field name="supplier_id" optional="hide"/><field name="supplier_state" optional="hide"/><field name="state" widget="badge" decoration-warning="state == 'draft'" decoration-success="state == 'done'" decoration-danger="state == 'refused'"/><field name="shop_id" optional="hide"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_parts_return_search" model="ir.ui.view">
+        <field name="name">parts.return.search</field>
+        <field name="model">parts.return</field>
+        <field name="arch" type="xml">
+            <search><field name="name"/><field name="partner_id"/><field name="product_id"/><field name="order_id"/><field name="supplier_id"/>
+                <filter name="open" string="To Decide" domain="[('state', '=', 'draft')]"/>
+                <filter name="returns" string="Returns" domain="[('kind', '=', 'return')]"/><filter name="claims" string="Warranty Claims" domain="[('kind', '=', 'warranty')]"/>
+                <filter name="supplier" string="Waiting for the Supplier" domain="[('supplier_state', '=', 'sent')]"/><group><filter name="by_part" string="Part" context="{'group_by': 'product_id'}"/><filter name="by_reason" string="Reason" context="{'group_by': 'reason'}"/><filter name="by_supplier_name" string="Supplier" context="{'group_by': 'supplier_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_parts_return" model="ir.actions.act_window">
+        <field name="name">Returns and Claims</field>
+        <field name="res_model">parts.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No returns</p><p>Open the sale and press Return or Claim, or start one here.</p></field>
+    </record>
+</odoo>
