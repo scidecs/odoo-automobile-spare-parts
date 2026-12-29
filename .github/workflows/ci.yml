@@ -37,7 +37,7 @@ jobs:
         series: ${{ fromJSON((github.base_ref || github.ref_name) == 'dev' && '["17.0","18.0","19.0","20.0"]' || (github.base_ref || github.ref_name) == 'main' && '["19.0"]' || format('["{0}"]', github.base_ref || github.ref_name)) }}
         python: ["3.12"]
         # Odoo 17 reads Excel files on Python below 3.12 only, so it is tested on both sides.
-        include: ${{ fromJSON(contains(fromJSON('["dev","17.0"]'), github.base_ref || github.ref_name) && '[{"series":"17.0","python":"3.10"}]' || '[]') }}
+        include: ${{ fromJSON(contains(fromJSON('["dev","17.0"]'), github.base_ref || github.ref_name) && '[{"series":"17.0","python":"3.11"}]' || '[]') }}
     services:
       postgres:
         image: postgres:16

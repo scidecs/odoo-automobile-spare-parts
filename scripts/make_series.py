@@ -31,6 +31,7 @@ if series == "17":  # list views were called tree, and env._ and <chatter/> did 
         t = re.sub(r"<(/?)list\b", r"<\1tree", t)
         t = re.sub(r'(<field name="view_mode">)([^<]*)(</field>)', modes, t)
         t = re.sub(r'(\b(?:mode|view_mode)=")([^"]*)(")', modes, t)
+        t = re.sub(r"""(["']view_mode["']\s*:\s*["'])([^"']*)(["'])""", modes, t)
         t = re.sub(r'(\bexpr=")([^"]*)(")', lambda m: m.group(1) + re.sub(r"(/)list\b", r"\1tree", m.group(2)) + m.group(3), t)
         t = re.sub(r"<chatter\b[^>]*/>", '<div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>', t)
         # In 17 a card opens its record only from an element with this class.
