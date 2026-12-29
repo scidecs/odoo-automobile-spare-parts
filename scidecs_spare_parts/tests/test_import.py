@@ -1,14 +1,19 @@
 # -*- coding: utf-8 -*-
 import base64
+import csv
 import datetime
 import io
+from unittest.mock import patch
 
-import openpyxl
+import xlsxwriter
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from ..wizard.parts_import import BadCell, amount, cell_text
+from ..controllers.template import template_file
+from ..models import compat
+from ..wizard import excel
+from ..wizard.parts_import import COLUMNS, BadCell, amount, cell_text
 from .common import PartsCommon
 
 HEAD = ["Part Number", "Name", "Brand", "Category", "Price", "Cost", "In Stock", "Shelf", "Minimum", "Original Numbers", "Replaced By", "Make", "Model", "Engine", "From Year", "To Year"]
@@ -17,15 +22,28 @@ HEAD = ["Part Number", "Name", "Brand", "Category", "Price", "Cost", "In Stock",
 @tagged("post_install", "-at_install")
 class TestImport(PartsCommon):
 
-    def load(self, rows, head=HEAD, kind="xlsx", user=None):
+    def excel_file(self, rows):
+        out = io.BytesIO()
+        book = xlsxwriter.Workbook(out, {"in_memory": True})
+        sheet, day = book.add_worksheet(), book.add_format({"num_format": "yyyy-mm-dd"})
+        for line, row in enumerate(rows):
+            for column, value in enumerate(row):
+                if isinstance(value, datetime.date):
+                    sheet.write_datetime(line, column, value, day)
+                elif value != "":
+                    sheet.write(line, column, value)
+        book.close()
+        return out.getvalue()
+
+    def load(self, rows, head=HEAD, kind=None, user=None):
+        """The same rows as Excel or CSV. A plain Odoo 17 on Python 3.12 can't read Excel files, so there it is CSV."""
+        kind = kind or ("xlsx" if excel.can_read() else "csv")
         if kind == "csv":
-            data = "\n".join(";".join(str(c) for c in row) for row in [head] + rows).encode("utf-8-sig")
+            out = io.StringIO()
+            csv.writer(out, delimiter=";").writerows([head] + rows)
+            data = out.getvalue().encode("utf-8-sig")
         else:
-            book, out = openpyxl.Workbook(), io.BytesIO()
-            for row in [head] + rows:
-                book.active.append(row)
-            book.save(out)
-            data = out.getvalue()
+            data = self.excel_file([head] + rows)
         wizard = self.env(user=user or self.boss)["parts.import"].create({"file": base64.b64encode(data).decode(), "filename": "x." + kind, "shop_id": self.shop.id})
         wizard.action_check()
         return wizard
@@ -75,6 +93,40 @@ class TestImport(PartsCommon):
         wizard.action_import()
         self.assertTrue(self.part("G-1"))
         self.assertFalse(self.env["product.product"].search([("default_code", "like", "B-_")]).filtered(lambda p: p.default_code[:2] == "B-"))
+
+    def _excel_and_csv_agree(self):
+        rows = [["00-7", "Clutch Kit", "Zeta", "", 250.5, 100, 4], [90915, "Pump", "", "", 12, "", True], [datetime.date(2026, 5, 3), "Date", "", "", 1]]
+        found = [self.env["parts.import"].create({"file": base64.b64encode(data).decode(), "shop_id": self.shop.id})._read()
+                 for data in (self.excel_file([HEAD] + rows), "\n".join([";".join(HEAD), "00-7;Clutch Kit;Zeta;;250.5;100;4", "90915;Pump;;;12;;yes"]).encode())]
+        self.assertEqual([line for line, _text in found[0][2]], [4], "the cell that Excel turned into a date")
+        self.assertEqual([{k: v for k, v in values.items() if v} for _line, values in found[0][0]][:2], [{k: v for k, v in values.items() if v} for _line, values in found[1][0]])
+
+    def test_excel_readers(self):
+        """Every way to read Excel files that this Odoo brings gives the same rows as a CSV file."""
+        if excel.openpyxl:
+            self._excel_and_csv_agree()
+        if excel.xlrd_xlsx:
+            with patch.object(excel, "openpyxl", None):
+                self._excel_and_csv_agree()
+        # Odoo 18 and later always bring a reader.
+        self.assertTrue(excel.can_read() or compat.ODOO_MAJOR == 17)
+
+    def test_no_excel_reader(self):
+        """Without one, an Excel file gets a clear answer and CSV still works."""
+        with patch.object(excel, "openpyxl", None), patch.object(excel, "xlrd_xlsx", None):
+            with self.assertRaisesRegex(UserError, "CSV"):
+                self.load([["N-9", "Pump"]], head=["Part Number", "Name"], kind="xlsx")
+            wizard = self.load([["N-9", "Pump"]], head=["Part Number", "Name"], kind="csv")
+            wizard.action_import()
+        self.assertEqual(self.part("N-9").name, "Pump")
+
+    def test_template(self):
+        """The empty spreadsheet we hand out is understood by the import."""
+        data = template_file()
+        self.assertEqual(data[:2], b"PK")
+        if excel.can_read():
+            rows, unused, problems = self.env["parts.import"].create({"file": base64.b64encode(data).decode(), "shop_id": self.shop.id})._read()
+            self.assertEqual((len(rows), len(rows[0][1]), unused, problems), (2, len(COLUMNS), [], []))
 
     def test_csv_and_vehicles_only(self):
         wizard = self.load([["Vega", "Mira", "1.0"], ["Vega", "Mira", "1.2"]], head=["Make", "Model", "Engine"], kind="csv")

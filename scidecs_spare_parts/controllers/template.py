@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 import io
 
-import openpyxl
-from openpyxl.styles import Font
+import xlsxwriter
 
 from odoo import http
 from odoo.http import request
@@ -17,34 +16,36 @@ EXAMPLE = [
 ]
 
 
+def template_file():
+    """An empty spreadsheet with the headings the import knows, and two example rows that are clearly not real."""
+    out = io.BytesIO()
+    book = xlsxwriter.Workbook(out, {"in_memory": True})
+    # Text format keeps the leading zeros of part numbers.
+    bold, text_format = book.add_format({"bold": True}), book.add_format({"num_format": "@"})
+    sheet = book.add_worksheet("Parts")
+    for column, (key, label, _names, _help) in enumerate(COLUMNS):
+        sheet.set_column(column, column, max(12, len(label) + 3), text_format if key in ("number", "barcode", "original", "other", "replaced", "replaced_by") else None)
+        sheet.write_string(0, column, label, bold)
+        for line, row in enumerate(EXAMPLE, 1):
+            if row.get(key) is not None:
+                sheet.write(line, column, row[key])
+    sheet.freeze_panes(1, 1)
+    about = book.add_worksheet("Columns")
+    about.set_column(0, 0, 22)
+    about.set_column(1, 1, 100)
+    for line, (_key, label, _names, text) in enumerate(COLUMNS):
+        about.write_string(line, 0, label)
+        about.write_string(line, 1, text)
+    book.close()
+    return out.getvalue()
+
+
 class PartsTemplate(http.Controller):
 
     @http.route("/scidecs_spare_parts/template", type="http", auth="user", methods=["GET"])
     def template(self, **_kw):
-        """An empty spreadsheet with the headings the import knows, and two example rows that are clearly not real."""
         if not request.env["parts.shop"]._is_manager():
             return request.not_found()
-        book = openpyxl.Workbook()
-        sheet = book.active
-        sheet.title = "Parts"
-        sheet.append([label for _key, label, _names, _help in COLUMNS])
-        for cell in sheet[1]:
-            cell.font = Font(bold=True)
-            sheet.column_dimensions[cell.column_letter].width = max(12, len(cell.value) + 3)
-        for row in EXAMPLE:
-            sheet.append([row.get(key) for key, _label, _names, _help in COLUMNS])
-        # Text format keeps the leading zeros of part numbers.
-        for column, (key, _label, _names, _help) in enumerate(COLUMNS, 1):
-            if key in ("number", "barcode", "original", "other", "replaced", "replaced_by"):
-                for line in range(2, 2000):
-                    sheet.cell(line, column).number_format = "@"
-        sheet.freeze_panes = "B2"
-        about = book.create_sheet("Columns")
-        for _key, label, _names, text in COLUMNS:
-            about.append([label, text])
-        about.column_dimensions["A"].width, about.column_dimensions["B"].width = 22, 100
-        out = io.BytesIO()
-        book.save(out)
-        return request.make_response(out.getvalue(), headers=[
+        return request.make_response(template_file(), headers=[
             ("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
             ("Content-Disposition", 'attachment; filename="spare_parts_import.xlsx"')])

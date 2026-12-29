@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
-import datetime
 import base64
 import csv
+import datetime
 import io
 import re
-
-import openpyxl
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -13,6 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from ..models.compat import storable_values
 from ..models.parts_number import number_key
 from ..models.parts_vehicle import FIRST_YEAR
+from . import excel
 
 MAX_ROWS = 20000
 MAX_BYTES = 15 * 1024 * 1024
@@ -137,9 +136,11 @@ class PartsImport(models.TransientModel):
     def _raw_rows(self):
         data = self._content()
         if data[:2] == b"PK":
+            if not excel.can_read():
+                raise UserError(self.env._("Excel files can't be read on this server. In Excel, choose Save As and CSV, and import that file. "
+                                           "To read Excel files too, the server needs the Python library openpyxl."))
             try:
-                book = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-                yield from book.worksheets[0].iter_rows(values_only=True)
+                yield from excel.rows(data)
             except (UserError, GeneratorExit):
                 raise
             except Exception as error:

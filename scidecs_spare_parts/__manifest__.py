@@ -41,7 +41,6 @@ quotations, core deposits, returns and warranty claims, lost sales, a reorder li
             "scidecs_spare_parts/static/src/year_field.js",
         ],
     },
-    "external_dependencies": {"python": ["openpyxl"]},
     "images": ["static/description/cover.png"],
     "application": True,
     "installable": True,
