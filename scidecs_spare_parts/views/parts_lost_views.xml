@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parts_lost_form" model="ir.ui.view">
+        <field name="name">parts.lost.form</field>
+        <field name="model">parts.lost</field>
+        <field name="arch" type="xml">
+            <form string="Lost Sale"><sheet>
+                <group>
+                    <group><field name="asked"/><field name="product_id"/><field name="quantity"/><field name="reason_id" widget="selection"/><field name="price"/><field name="value"/></group>
+                    <group><field name="date"/><field name="shop_id"/><field name="user_id"/><field name="partner_id"/><field name="vehicle"/><field name="make_id"/><field name="model_id" domain="[('make_id', '=', make_id)]"/><field name="handled"/><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/></group>
+                </group>
+                <field name="note" placeholder="Note"/>
+            </sheet></form>
+        </field>
+    </record>
+    <record id="view_parts_lost_list" model="ir.ui.view">
+        <field name="name">parts.lost.list</field>
+        <field name="model">parts.lost</field>
+        <field name="arch" type="xml">
+            <tree string="Lost Sales"><field name="date"/><field name="asked"/><field name="product_id"/><field name="vehicle" optional="show"/><field name="quantity" sum="Quantity"/><field name="reason_id"/><field name="value" sum="Value"/><field name="partner_id" optional="show"/><field name="user_id" optional="hide"/><field name="handled" optional="hide"/><field name="shop_id" optional="hide"/><field name="company_id" groups="base.group_multi_company" optional="hide"/><field name="currency_id" column_invisible="1"/></tree>
+        </field>
+    </record>
+    <record id="view_parts_lost_pivot" model="ir.ui.view">
+        <field name="name">parts.lost.pivot</field>
+        <field name="model">parts.lost</field>
+        <field name="arch" type="xml">
+            <pivot string="Lost Sales"><field name="reason_id" type="col"/><field name="product_id" type="row"/><field name="quantity" type="measure"/><field name="value" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_parts_lost_graph" model="ir.ui.view">
+        <field name="name">parts.lost.graph</field>
+        <field name="model">parts.lost</field>
+        <field name="arch" type="xml">
+            <graph string="Lost Sales" type="bar"><field name="product_id"/><field name="value" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_parts_lost_search" model="ir.ui.view">
+        <field name="name">parts.lost.search</field>
+        <field name="model">parts.lost</field>
+        <field name="arch" type="xml">
+            <search><field name="asked" filter_domain="['|', ('asked', 'ilike', self), ('asked_key', 'ilike', self)]"/><field name="product_id"/><field name="vehicle"/><field name="partner_id"/>
+                <filter name="unknown" string="Not in Our List" domain="[('product_id', '=', False)]"/>
+                <filter name="open" string="Not Ordered Yet" domain="[('handled', '=', False)]"/>
+                <filter name="with_customer" string="With Customer" domain="[('partner_id', '!=', False)]"/>
+                <separator/><filter name="date" date="date"/><group><filter name="by_asked" string="Asked For" context="{'group_by': 'asked'}"/><filter name="by_part" string="Part" context="{'group_by': 'product_id'}"/><filter name="by_reason" string="Reason" context="{'group_by': 'reason_id'}"/><filter name="by_model" string="Vehicle Model" context="{'group_by': 'model_id'}"/><filter name="by_month" string="Month" context="{'group_by': 'date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_parts_lost" model="ir.actions.act_window">
+        <field name="name">Lost Sales</field>
+        <field name="res_model">parts.lost</field>
+        <field name="view_mode">tree,form,pivot,graph</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No lost sales noted</p><p>At the counter, press Lost Sale when somebody leaves without the part. The reorder list counts them.</p></field>
+    </record>
+    <record id="view_parts_lost_reason_list" model="ir.ui.view">
+        <field name="name">parts.lost.reason.list</field>
+        <field name="model">parts.lost.reason</field>
+        <field name="arch" type="xml">
+            <tree string="Reasons" editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="reorder"/></tree>
+        </field>
+    </record>
+    <record id="action_parts_lost_reason" model="ir.actions.act_window">
+        <field name="name">Reasons for Lost Sales</field>
+        <field name="res_model">parts.lost.reason</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>

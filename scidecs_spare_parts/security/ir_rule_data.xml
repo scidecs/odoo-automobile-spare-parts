@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_parts_shop_company" model="ir.rule">
+        <field name="name">parts.shop: own companies</field>
+        <field name="model_id" ref="model_parts_shop"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_parts_place_company" model="ir.rule">
+        <field name="name">parts.place: own companies</field>
+        <field name="model_id" ref="model_parts_place"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_parts_lost_company" model="ir.rule">
+        <field name="name">parts.lost: own companies</field>
+        <field name="model_id" ref="model_parts_lost"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_parts_core_company" model="ir.rule">
+        <field name="name">parts.core: own companies</field>
+        <field name="model_id" ref="model_parts_core"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_parts_return_company" model="ir.rule">
+        <field name="name">parts.return: own companies</field>
+        <field name="model_id" ref="model_parts_return"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_parts_reorder_company" model="ir.rule">
+        <field name="name">parts.reorder: own companies</field>
+        <field name="model_id" ref="model_parts_reorder"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_parts_number_company" model="ir.rule">
+        <field name="name">parts.number: own companies</field>
+        <field name="model_id" ref="model_parts_number"/>
+        <field name="domain_force">['|', ('product_tmpl_id.company_id', '=', False), ('product_tmpl_id.company_id', 'parent_of', company_ids)]</field>
+    </record>
+    <record id="rule_parts_fitment_company" model="ir.rule">
+        <field name="name">parts.fitment: own companies</field>
+        <field name="model_id" ref="model_parts_fitment"/>
+        <field name="domain_force">['|', ('product_tmpl_id.company_id', '=', False), ('product_tmpl_id.company_id', 'parent_of', company_ids)]</field>
+    </record>
+</odoo>

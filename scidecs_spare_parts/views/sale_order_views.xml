@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_order_form_parts" model="ir.ui.view">
+        <field name="name">sale.order.form.parts</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="parts_core_missing" invisible="1"/><field name="parts_core_count" invisible="1"/><field name="parts_return_count" invisible="1"/>
+                <button name="action_parts_add_cores" type="object" string="Add Core Deposits" invisible="not parts_core_missing" groups="scidecs_spare_parts.group_parts_seller"/>
+                <button name="action_parts_new_return" type="object" string="Return or Claim" invisible="state != 'sale'" groups="scidecs_spare_parts.group_parts_seller"/>
+            </xpath>
+            <div name="button_box" position="inside">
+                <button name="action_parts_cores" type="object" class="oe_stat_button" invisible="not parts_core_count" groups="scidecs_spare_parts.group_parts_seller"><field name="parts_core_count" widget="statinfo" string="Deposits"/></button>
+                <button name="action_parts_returns" type="object" class="oe_stat_button" invisible="not parts_return_count" groups="scidecs_spare_parts.group_parts_seller"><field name="parts_return_count" widget="statinfo" string="Returns"/></button>
+            </div>
+            <group name="partner_details" position="inside"><field name="parts_vehicle" groups="scidecs_spare_parts.group_parts_seller"/></group>
+        </field>
+    </record>
+    <record id="action_parts_sales" model="ir.actions.act_window">
+        <field name="name">Sales and Quotations</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('parts_shop_id', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No sales from the counter yet</p><p>Sales and quotations made at the counter are listed here. They are normal Odoo sales orders.</p></field>
+    </record>
+    <record id="action_parts_counter" model="ir.actions.client">
+        <field name="name">Counter</field>
+        <field name="tag">scidecs_spare_parts.counter</field>
+    </record>
+</odoo>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_parts" model="ir.ui.view">
+        <field name="name">product.template.form.parts</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <page name="general_information" position="after">
+                <page string="Spare Part" name="scidecs_spare_part" groups="scidecs_spare_parts.group_parts_seller">
+                    <group>
+                        <group string="Part">
+                            <field name="parts_brand_id"/>
+                            <field name="parts_universal"/>
+                            <field name="parts_replaced_by_id" domain="[('id', '!=', id)]"/>
+                        </group>
+                        <group string="Deposit and Warranty">
+                            <field name="parts_core_amount"/>
+                            <field name="parts_warranty_months"/>
+                        </group>
+                    </group>
+                    <separator string="Other Numbers"/>
+                    <field name="parts_number_ids"><tree editable="bottom"><field name="name"/><field name="kind"/><field name="brand"/></tree></field>
+                    <separator string="Fits" invisible="parts_universal"/>
+                    <field name="parts_fitment_ids" invisible="parts_universal"><tree editable="bottom"><field name="make_id"/><field name="model_id"/><field name="engine_id"/><field name="year_from" widget="parts_year"/><field name="year_to" widget="parts_year"/><field name="position"/><field name="note"/></tree></field>
+                    <separator string="Shelf and Minimum"/>
+                    <field name="parts_place_ids"><tree editable="bottom"><field name="product_tmpl_id" column_invisible="1"/><field name="shop_id"/><field name="product_id" optional="hide"/><field name="shelf"/><field name="min_qty"/><field name="max_qty"/></tree></field>
+                </page>
+            </page>
+        </field>
+    </record>
+    <record id="view_product_template_list_parts" model="ir.ui.view">
+        <field name="name">product.template.list.parts</field>
+        <field name="model">product.template</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <tree string="Parts"><field name="default_code" string="Part Number"/><field name="name"/><field name="parts_brand_id"/><field name="categ_id" optional="show"/><field name="list_price"/><field name="qty_available" string="On Hand"/><field name="parts_core_amount" optional="hide"/><field name="parts_warranty_months" optional="hide"/><field name="parts_replaced_by_id" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_product_template_search_parts" model="ir.ui.view">
+        <field name="name">product.template.search.parts</field>
+        <field name="model">product.template</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search><field name="parts_text" string="Part" filter_domain="[('parts_text', 'ilike', self)]"/><field name="parts_brand_id"/><field name="categ_id" operator="child_of"/>
+                <field name="parts_fitment_ids" string="Fits Model" filter_domain="[('parts_fitment_ids.model_id', 'ilike', self)]"/>
+                <filter name="no_vehicle" string="No Vehicle Listed" domain="[('parts_fitment_ids', '=', False), ('parts_universal', '=', False)]"/>
+                <filter name="with_core" string="With Core Deposit" domain="[('parts_core_amount', '>', 0)]"/>
+                <filter name="replaced" string="Replaced" domain="[('parts_replaced_by_id', '!=', False)]"/>
+                <separator/><filter name="archived" string="Archived" domain="[('active', '=', False)]"/><group><filter name="by_brand" string="Brand" context="{'group_by': 'parts_brand_id'}"/><filter name="by_categ" string="Category" context="{'group_by': 'categ_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_parts_product" model="ir.actions.act_window">
+        <field name="name">Parts</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('type', 'not in', ('service', 'combo'))]</field>
+        <field name="context">{'default_sale_ok': True}</field>
+        <field name="search_view_id" ref="view_product_template_search_parts"/>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_product_template_list_parts')}), (0, 0, {'view_mode': 'form', 'view_id': ref('product.product_template_only_form_view')})]"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add your first part, or import a spreadsheet</p><p>Parts are Odoo products. The tab Spare Part holds other numbers, vehicles, shelf, deposit and warranty.</p></field>
+    </record>
+    <record id="view_parts_place_list" model="ir.ui.view">
+        <field name="name">parts.place.list</field>
+        <field name="model">parts.place</field>
+        <field name="arch" type="xml">
+            <tree string="Shelves and Minimums" editable="bottom"><field name="product_tmpl_id" column_invisible="1"/><field name="product_id" string="Part" required="1"/><field name="shop_id"/><field name="shelf"/><field name="min_qty"/><field name="max_qty"/></tree>
+        </field>
+    </record>
+    <record id="view_parts_place_search" model="ir.ui.view">
+        <field name="name">parts.place.search</field>
+        <field name="model">parts.place</field>
+        <field name="arch" type="xml">
+            <search><field name="product_id"/><field name="shelf"/><field name="shop_id"/><group><filter name="by_shop" string="Shop" context="{'group_by': 'shop_id'}"/><filter name="by_shelf" string="Shelf" context="{'group_by': 'shelf'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_parts_place" model="ir.actions.act_window">
+        <field name="name">Shelves and Minimums</field>
+        <field name="res_model">parts.place</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No shelves yet</p><p>Shelf, minimum and order-up-to quantity for each part and shop.</p></field>
+    </record>
+    <record id="view_parts_fitment_list" model="ir.ui.view">
+        <field name="name">parts.fitment.list</field>
+        <field name="model">parts.fitment</field>
+        <field name="arch" type="xml">
+            <tree string="Parts by Vehicle"><field name="make_id"/><field name="model_id"/><field name="engine_id"/><field name="year_from" widget="parts_year"/><field name="year_to" widget="parts_year"/><field name="product_tmpl_id"/><field name="position"/><field name="note" optional="show"/></tree>
+        </field>
+    </record>
+    <record id="view_parts_fitment_search" model="ir.ui.view">
+        <field name="name">parts.fitment.search</field>
+        <field name="model">parts.fitment</field>
+        <field name="arch" type="xml">
+            <search><field name="model_id"/><field name="make_id"/><field name="product_tmpl_id"/><group><filter name="by_make" string="Make" context="{'group_by': 'make_id'}"/><filter name="by_model" string="Model" context="{'group_by': 'model_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_parts_fitment" model="ir.actions.act_window">
+        <field name="name">Parts by Vehicle</field>
+        <field name="res_model">parts.fitment</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'search_default_by_make': 1, 'search_default_by_model': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No part is linked to a vehicle yet</p><p>Add vehicles on the tab Spare Part of a part, or import them.</p></field>
+    </record>
+</odoo>

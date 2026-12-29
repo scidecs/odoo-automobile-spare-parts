@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parts_reorder_list" model="ir.ui.view">
+        <field name="name">parts.reorder.list</field>
+        <field name="model">parts.reorder</field>
+        <field name="arch" type="xml">
+            <tree string="Reorder List" editable="bottom" create="0">
+                <header><button name="action_order" type="object" string="Make Purchase Orders" class="btn-primary"/></header>
+                <field name="shop_id" optional="hide"/><field name="product_id"/><field name="on_hand"/><field name="forecast" optional="show"/><field name="requested" optional="hide"/><field name="min_qty"/><field name="max_qty" optional="hide"/><field name="lost_count" string="Requests"/><field name="lost_qty" optional="show"/><field name="quantity"/><field name="supplier_id"/><field name="cost" optional="hide"/><field name="amount" sum="Cost"/><field name="company_id" groups="base.group_multi_company" optional="hide"/><field name="currency_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_parts_reorder_search" model="ir.ui.view">
+        <field name="name">parts.reorder.search</field>
+        <field name="model">parts.reorder</field>
+        <field name="arch" type="xml">
+            <search><field name="product_id"/><field name="supplier_id"/>
+                <filter name="lost" string="Asked For and Lost" domain="[('lost_count', '>', 0)]"/><filter name="no_supplier" string="No Supplier" domain="[('supplier_id', '=', False)]"/><group><filter name="by_supplier" string="Supplier" context="{'group_by': 'supplier_id'}"/><filter name="by_shop" string="Shop" context="{'group_by': 'shop_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_parts_reorder" model="ir.actions.act_window">
+        <field name="name">Reorder List</field>
+        <field name="res_model">parts.reorder</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing to order</p><p>Parts come here when they are below their minimum, or when somebody asked for them and left without.</p></field>
+    </record>
+    <record id="action_parts_reorder_open" model="ir.actions.server">
+        <field name="name">Reorder List</field>
+        <field name="model_id" ref="model_parts_reorder"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+</odoo>
