@@ -76,11 +76,14 @@ The role Counter includes *Odoo Sales, all documents*. So the discount limit hol
 - Warehouses that pick or pack in separate steps finish the delivery in Odoo Inventory.
 - One currency per sale, from the customer's price list.
 - The spreadsheet can have 20,000 rows and 15 MB. Split larger files.
+- CSV files always work. Excel files (.xlsx) work on Odoo 18, 19 and 20, and on Odoo 17 with Python below 3.12. Odoo 17 on Python 3.12
+  or later brings nothing that reads them: install the Python library `openpyxl` there, or save the file as CSV. The app says so.
 - Not yet used in a real shop. Tried with invented data only.
 
 ## Development
 
-`scripts/make_series.py <17|18|19|20> <dest>` writes the module for one Odoo version. The tests need no demo data.
+`scripts/make_series.py <17|18|19|20> <dest>` writes the module for one Odoo version. The tests need no demo data. They run on GitHub on Odoo 17, 18, 19 and 20,
+with a sale in a real browser; Odoo 17 is tested on Python 3.11 and 3.12.
 
 Search speed was measured on Odoo 19 with 100,000 invented parts, 200,000 other numbers and 300,000 vehicle lines, one user at a
 time, on an Apple M4 Max with PostgreSQL 15: 260 searches by number, part of a number, name and vehicle took 40 ms in the middle and
