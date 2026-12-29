@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_spare_parts_root" name="Spare Parts" sequence="90" groups="scidecs_spare_parts.group_parts_seller"
+              web_icon="scidecs_spare_parts,static/description/icon.png"/>
+    <menuitem id="menu_parts_counter" name="Counter" parent="menu_scidecs_spare_parts_root" action="action_parts_counter" sequence="1"/>
+    <menuitem id="menu_parts_sales" name="Sales" parent="menu_scidecs_spare_parts_root" sequence="2"/>
+    <menuitem id="menu_parts_orders" name="Sales and Quotations" parent="menu_parts_sales" action="action_parts_sales" sequence="1"/>
+    <menuitem id="menu_parts_lost" name="Lost Sales" parent="menu_parts_sales" action="action_parts_lost" sequence="2"/>
+    <menuitem id="menu_parts_after" name="Returns" parent="menu_scidecs_spare_parts_root" sequence="3"/>
+    <menuitem id="menu_parts_return" name="Returns and Claims" parent="menu_parts_after" action="action_parts_return" sequence="1"/>
+    <menuitem id="menu_parts_core" name="Core Deposits" parent="menu_parts_after" action="action_parts_core" sequence="2"/>
+    <menuitem id="menu_parts_reorder" name="Reorder List" parent="menu_scidecs_spare_parts_root" action="action_parts_reorder_open" sequence="4" groups="scidecs_spare_parts.group_parts_manager"/>
+    <menuitem id="menu_parts_parts" name="Parts" parent="menu_scidecs_spare_parts_root" sequence="5"/>
+    <menuitem id="menu_parts_product" name="Parts" parent="menu_parts_parts" action="action_parts_product" sequence="1"/>
+    <menuitem id="menu_parts_fitment" name="Parts by Vehicle" parent="menu_parts_parts" action="action_parts_fitment" sequence="2"/>
+    <menuitem id="menu_parts_model" name="Vehicles" parent="menu_parts_parts" action="action_parts_model" sequence="3"/>
+    <menuitem id="menu_parts_place" name="Shelves and Minimums" parent="menu_parts_parts" action="action_parts_place" sequence="4" groups="scidecs_spare_parts.group_parts_manager"/>
+    <menuitem id="menu_parts_import" name="Import a Spreadsheet" parent="menu_parts_parts" action="action_parts_import" sequence="5" groups="scidecs_spare_parts.group_parts_manager"/>
+    <menuitem id="menu_parts_settings" name="Settings" parent="menu_scidecs_spare_parts_root" sequence="90" groups="scidecs_spare_parts.group_parts_manager"/>
+    <menuitem id="menu_parts_shop" name="Shops" parent="menu_parts_settings" action="action_parts_shop" sequence="1"/>
+    <menuitem id="menu_parts_levels" name="Customer Price Levels" parent="menu_parts_settings" action="product.product_pricelist_action2" sequence="2" groups="product.group_product_pricelist"/>
+    <menuitem id="menu_parts_make" name="Makes" parent="menu_parts_settings" action="action_parts_make" sequence="2"/>
+    <menuitem id="menu_parts_brand" name="Part Brands" parent="menu_parts_settings" action="action_parts_brand" sequence="3"/>
+    <menuitem id="menu_parts_reason" name="Reasons for Lost Sales" parent="menu_parts_settings" action="action_parts_lost_reason" sequence="4"/>
+</odoo>

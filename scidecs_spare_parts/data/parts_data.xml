@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_parts_return" model="ir.sequence">
+        <field name="name">Spare parts: returns and claims</field>
+        <field name="code">parts.return</field>
+        <field name="prefix">RET-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="reason_no_stock" model="parts.lost.reason"><field name="name">Not in stock</field><field name="sequence">1</field></record>
+    <record id="reason_not_listed" model="parts.lost.reason"><field name="name">We don't keep it</field><field name="sequence">2</field></record>
+    <record id="reason_wait" model="parts.lost.reason"><field name="name">Wait too long</field><field name="sequence">3</field></record>
+    <record id="reason_price" model="parts.lost.reason"><field name="name">Too expensive</field><field name="sequence">4</field><field name="reorder" eval="False"/></record>
+    <record id="reason_other" model="parts.lost.reason"><field name="name">Other</field><field name="sequence">5</field><field name="reorder" eval="False"/></record>
+</odoo>
