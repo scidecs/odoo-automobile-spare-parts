@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="scidecs_spare_parts.Counter">
+        <div class="o_parts_counter h-100 overflow-auto">
+            <div t-if="this.state.data and !this.state.data.shops.length" class="o_parts_empty">
+                <h2>No shop yet</h2><p class="text-muted">This company has no warehouse. A manager adds one in Inventory, then a shop under Settings.</p>
+            </div>
+            <div t-elif="this.state.data and !this.state.data.has_parts" class="o_parts_empty">
+                <img src="/scidecs_spare_parts/static/description/icon.png" alt="" class="mb-3" style="width: 72px;"/>
+                <h2>Start with your parts</h2>
+                <t t-if="this.state.data.manager">
+                    <p class="text-muted">Import a spreadsheet with part numbers, prices, shelves and vehicles, or add the first part by hand.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2"><button class="btn btn-primary btn-lg" t-on-click="() => this.openAction('action_parts_import')">Import a Spreadsheet</button><button class="btn btn-secondary btn-lg" t-on-click="() => this.openAction('action_parts_product')">Add a Part</button></div>
+                </t>
+                <p t-else="" class="text-muted">Ask a spare parts manager to add parts.</p>
+            </div>
+            <div t-elif="this.state.data" class="o_parts_in">
+                <div class="o_parts_left">
+                    <div class="o_parts_top">
+                        <input type="search" class="form-control form-control-lg o_parts_search" placeholder="Part number, old number, name or barcode" aria-label="Find a part" autocomplete="off" spellcheck="false" t-att-value="this.state.text" t-on-input="(ev) => this.type(ev)" t-on-keydown="(ev) => this.key(ev)"/>
+                        <select t-if="this.state.data.shops.length gt 1" class="form-select form-select-lg o_parts_shop" aria-label="Shop" t-on-change="(ev) => this.pickShop(ev)"><t t-foreach="this.state.data.shops" t-as="s" t-key="s.id"><option t-att-value="s.id" t-att-selected="s.id === this.state.data.shop_id" t-out="s.name"/></t></select>
+                    </div>
+                    <div t-if="this.state.data.makes.length" class="o_parts_vehicle">
+                        <select class="form-select" aria-label="Make" t-on-change="(ev) => this.setVehicle('make_id', ev)"><option value="0" t-att-selected="!this.state.vehicle.make_id">Any make</option><t t-foreach="this.state.data.makes" t-as="m" t-key="m.id"><option t-att-value="m.id" t-att-selected="m.id === this.state.vehicle.make_id" t-out="m.name"/></t></select>
+                        <select class="form-select" aria-label="Model" t-att-disabled="!this.state.vehicle.make_id" t-on-change="(ev) => this.setVehicle('model_id', ev)"><option value="0" t-att-selected="!this.state.vehicle.model_id">Model</option><t t-foreach="this.state.models" t-as="m" t-key="m.id"><option t-att-value="m.id" t-att-selected="m.id === this.state.vehicle.model_id"><t t-out="m.name"/> <t t-out="m.years"/></option></t></select>
+                        <select class="form-select" aria-label="Year" t-att-disabled="!this.state.vehicle.model_id" t-on-change="(ev) => this.setVehicle('year', ev)"><option value="0" t-att-selected="!this.state.vehicle.year">Year</option><t t-foreach="this.years()" t-as="y" t-key="y"><option t-att-value="y" t-att-selected="y === this.state.vehicle.year" t-out="y"/></t></select>
+                        <select class="form-select" aria-label="Engine" t-att-disabled="!this.engines().length" t-on-change="(ev) => this.setVehicle('engine_id', ev)"><option value="0" t-att-selected="!this.state.vehicle.engine_id">Engine</option><t t-foreach="this.engines()" t-as="e" t-key="e.id"><option t-att-value="e.id" t-att-selected="e.id === this.state.vehicle.engine_id" t-out="e.name"/></t></select>
+                        <button t-if="this.state.vehicle.make_id" class="btn btn-link" t-on-click="() => this.clearVehicle()">Clear Vehicle</button>
+                    </div>
+
+                    <div t-if="this.state.done" class="o_parts_card p-4">
+                        <h2 class="h4 mb-1"><t t-if="this.state.done.quotation">Quotation <t t-out="this.state.done.name"/></t><t t-else="">Sold, <t t-out="this.state.done.name"/></t></h2>
+                        <p class="mb-3"><t t-out="this.state.done.customer"/>, total <b t-out="this.money(this.state.done.total)"/><t t-if="this.state.done.invoice">, invoice <t t-out="this.state.done.invoice"/></t></p>
+                        <div class="o_parts_notes mb-3">
+                            <span t-if="this.state.done.to_pay" class="o_parts_warn">Still to pay <t t-out="this.money(this.state.done.to_pay)"/></span>
+                            <span t-if="this.state.done.waiting and !this.state.done.quotation" class="o_parts_warn">Not everything is delivered. The rest waits in Odoo.</span>
+                            <span t-if="this.state.done.cores">Old parts expected: <t t-out="this.count(this.state.done.cores)"/><t t-if="this.state.done.core_day"> until <t t-out="this.state.done.core_day"/></t></span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" t-on-click="() => this.next()">Next Customer</button><button t-if="this.state.done.invoice_id" class="btn btn-secondary" t-on-click="() => this.printInvoice()">Print Invoice</button><button class="btn btn-secondary" t-on-click="() => this.openForm('sale.order', this.state.done.id)" t-out="this.state.done.quotation ? 'Open Quotation' : 'Open Sale'"/></div>
+                    </div>
+
+                    <div t-if="this.state.lost" class="o_parts_card p-3 mb-3">
+                        <div class="d-flex align-items-start gap-2"><h3 class="h5 flex-grow-1">Lost Sale<t t-if="this.state.lost.product_id">: <t t-out="this.state.lost.title"/></t></h3><button class="btn-close" aria-label="Close" t-on-click="() => this.set('lost', null)"/></div>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <input t-if="!this.state.lost.product_id" type="text" class="form-control o_parts_field" placeholder="What was asked for" aria-label="What was asked for" t-att-value="this.state.lost.asked" t-on-input="(ev) => this.setLost('asked', ev)"/>
+                            <input type="number" min="1" class="form-control o_parts_qty" aria-label="Quantity" t-att-value="this.state.lost.quantity" t-on-change="(ev) => this.setLost('quantity', ev)"/>
+                            <input type="text" class="form-control o_parts_field" placeholder="Note (optional)" aria-label="Note" t-att-value="this.state.lost.note" t-on-input="(ev) => this.setLost('note', ev)"/>
+                        </div>
+                        <div class="text-muted mb-1">Tap the reason to save</div>
+                        <div class="o_parts_chips"><t t-foreach="this.state.data.reasons" t-as="r" t-key="r.id"><button t-att-disabled="this.state.busy" t-on-click="() => this.saveLost(r)" t-out="r.name"/></t></div>
+                    </div>
+
+                    <div t-if="this.state.found and !this.state.done">
+                        <div t-if="this.state.found.categories.length gt 1 or this.state.category" class="o_parts_chips mb-3"><t t-foreach="this.state.found.categories" t-as="c" t-key="c.id"><button t-attf-class="{{this.state.category === c.id ? 'o_parts_on' : ''}}" t-on-click="() => this.pickCategory(c.id)"><t t-out="c.name"/> <small t-out="c.count"/></button></t></div>
+                        <div t-if="this.state.found.beyond" class="alert alert-warning py-2" role="alert">Nothing is listed for this vehicle. These parts match the text, check that they fit.</div>
+                        <t t-foreach="this.state.found.items" t-as="p" t-key="p.id">
+                            <div class="o_parts_card o_parts_part">
+                                <t t-call="scidecs_spare_parts.CounterPart"/>
+                                <div t-if="p.instead.length" class="o_parts_instead">
+                                    <div class="o_parts_label" t-out="p.replaced_by ? 'Sell this instead' : p.free gt 0 ? 'Also possible' : 'Can be sold instead'"/>
+                                    <t t-foreach="p.instead" t-as="o" t-key="o.id"><div class="o_parts_other">
+                                        <div class="flex-grow-1 min-w-0"><b t-out="o.code"/> <t t-out="o.name"/><div class="o_parts_sub"><t t-if="o.brand"><t t-out="o.brand"/>, </t><span t-attf-class="{{o.free gt 0 ? 'o_parts_yes' : 'o_parts_no'}}" t-out="this.stockText(o)"/><t t-if="o.shelf">, shelf <t t-out="o.shelf"/></t><t t-if="o.fit === 'no'">, <span class="o_parts_no">not listed for this vehicle</span></t></div></div>
+                                        <b class="text-nowrap" t-out="this.money(o.price)"/><button class="btn btn-secondary" t-on-click="() => this.add(o)">Add</button>
+                                    </div></t>
+                                </div>
+                            </div>
+                        </t>
+                        <p t-if="this.state.found.more" class="text-muted">More parts match. Type more, or choose a vehicle or a category.</p>
+                        <div t-if="!this.state.found.items.length" class="o_parts_card p-4 text-center"><h3 class="h5">Nothing found</h3><p class="text-muted">Try fewer characters, another number from the old part, or note it as a lost sale so it is not forgotten.</p></div>
+                        <button t-if="this.state.text.trim() and !this.state.lost" class="btn btn-secondary mt-2" t-on-click="() => this.askLost(null)">Not Here: Note as Lost Sale</button>
+                    </div>
+
+                    <div t-if="!this.state.found and !this.state.done" class="o_parts_start">
+                        <p class="text-muted">Dashes and spaces don't matter. Old numbers and numbers of other brands lead to the part you sell today. Choose a vehicle to see what fits.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="o_parts_card o_parts_tile" t-on-click="() => this.openAction('action_parts_core')"><b t-out="this.state.data.cores"/>Old parts expected</button>
+                            <button class="o_parts_card o_parts_tile" t-on-click="() => this.openAction('action_parts_return')"><b t-out="this.state.data.claims"/>Returns to decide</button>
+                            <button class="o_parts_card o_parts_tile" t-on-click="() => this.askLost(null)"><b>+</b>Lost sale</button>
+                        </div>
+                    </div>
+                    <div t-if="this.state.lines.length" class="o_parts_bar"><span class="flex-grow-1"><t t-out="this.state.lines.length"/> on the list<t t-if="this.state.amounts">, <b t-out="this.money(this.state.amounts.total)"/></t></span><button class="btn btn-primary" t-on-click="() => this.showList()">Go to List</button></div>
+                </div>
+
+                <div class="o_parts_right">
+                    <div class="o_parts_card p-3">
+                        <div class="d-flex align-items-start gap-2 mb-2">
+                            <div class="flex-grow-1 min-w-0"><b class="d-block text-truncate" t-out="this.state.customer.name"/><small class="text-muted"><t t-out="this.state.customer.phone"/><t t-if="this.state.customer.phone and this.state.customer.pricelist">, </t><t t-out="this.state.customer.pricelist"/></small></div>
+                            <button class="btn btn-secondary btn-sm" t-on-click="() => this.state.people ? this.set('people', null) : this.openPeople()" t-out="this.state.people ? 'Close' : 'Customer'"/>
+                        </div>
+                        <div t-if="this.state.people" class="mb-3">
+                            <t t-if="!this.state.adding">
+                                <input type="search" class="form-control mb-2" placeholder="Name or phone number" aria-label="Find a customer" autocomplete="off" t-att-value="this.state.who" t-on-input="(ev) => this.typeWho(ev)"/>
+                                <t t-foreach="this.state.people" t-as="c" t-key="c.id"><button class="o_parts_person" t-on-click="() => this.pickCustomer(c)"><b t-out="c.name"/> <small class="text-muted"><t t-out="c.phone"/> <t t-out="c.pricelist"/></small></button></t>
+                                <div class="d-flex flex-wrap gap-2"><button class="btn btn-link px-0" t-on-click="() => this.startAdding()">New Customer</button><button t-if="this.state.customer.id !== this.state.data.walkin_id" class="btn btn-link px-0" t-on-click="() => this.pickCustomer(this.state.data.customer)">Walk-in</button></div>
+                            </t>
+                            <div t-else="" class="d-flex flex-column gap-2"><input type="text" class="form-control" placeholder="Name" aria-label="Name" t-att-value="this.state.name" t-on-input="(ev) => this.set('name', ev.target.value)"/><input type="tel" class="form-control" placeholder="Phone" aria-label="Phone" t-att-value="this.state.phone" t-on-input="(ev) => this.set('phone', ev.target.value)"/><button class="btn btn-primary" t-on-click="() => this.saveCustomer()">Save Customer</button></div>
+                        </div>
+
+                        <p t-if="!this.state.lines.length" class="text-muted mb-0 border-top pt-3">Nothing on the list yet.</p>
+                        <t t-foreach="this.state.lines" t-as="l" t-key="l.product_id">
+                            <div class="o_parts_line">
+                                <div class="d-flex gap-2"><div class="flex-grow-1 min-w-0"><b t-out="l.code"/> <t t-out="l.name"/><div class="o_parts_sub"><t t-if="l.brand" t-out="l.brand"/><t t-if="l.shelf"><t t-if="l.brand">, </t>shelf <t t-out="l.shelf"/></t></div></div><button class="btn-close" aria-label="Remove" t-on-click="() => this.remove(l)"/></div>
+                                <div class="d-flex align-items-center gap-1 mt-1">
+                                    <button class="btn btn-secondary o_parts_step" aria-label="One less" t-on-click="() => this.step(l, -1)">-</button>
+                                    <input type="number" min="1" class="form-control o_parts_qty" aria-label="Quantity" t-att-value="l.quantity" t-on-change="(ev) => this.setLine(l, 'quantity', ev)"/>
+                                    <button class="btn btn-secondary o_parts_step" aria-label="One more" t-on-click="() => this.step(l, 1)">+</button>
+                                    <div class="input-group o_parts_discount"><input type="number" min="0" max="100" class="form-control" aria-label="Discount in percent" t-att-value="l.discount" t-on-change="(ev) => this.setLine(l, 'discount', ev)"/><span class="input-group-text">%</span></div>
+                                    <b class="ms-auto text-nowrap" t-out="this.amount(l_index) ? this.money(this.amount(l_index).amount) : ''"/>
+                                </div>
+                                <div t-if="this.short(l)" class="o_parts_no small mt-1">Only <t t-out="this.count(this.short(l).free)"/> in stock.</div>
+                                <div t-if="l.tracked" class="small text-muted mt-1">Has a serial or lot number: finish the delivery in Inventory.</div>
+                            </div>
+                        </t>
+                        <t t-if="this.state.lines.length and this.state.amounts">
+                            <div class="o_parts_sum border-top pt-2 mt-2" t-if="this.state.amounts.cores"><span>Core deposits</span><span t-out="this.money(this.state.amounts.cores)"/></div>
+                            <div class="o_parts_sum" t-if="this.state.amounts.tax"><span>Tax</span><span t-out="this.money(this.state.amounts.tax)"/></div>
+                            <div class="o_parts_sum o_parts_total"><span>Total</span><b t-out="this.money(this.state.amounts.total)"/></div>
+                            <label t-if="this.state.amounts.short.length" class="o_parts_take"><input type="checkbox" class="form-check-input me-2" t-att-checked="this.state.everything" t-on-change="(ev) => this.set('everything', ev.target.checked)"/>The customer takes everything now, the count in Odoo is wrong</label>
+                            <div class="o_parts_chips my-2"><button t-attf-class="{{!this.state.journal ? 'o_parts_on' : ''}}" t-on-click="() => this.set('journal', 0)">Pay Later</button><t t-foreach="this.state.data.journals" t-as="j" t-key="j.id"><button t-attf-class="{{this.state.journal === j.id ? 'o_parts_on' : ''}}" t-on-click="() => this.set('journal', j.id)" t-out="j.name"/></t></div>
+                            <button class="btn btn-primary btn-lg w-100" t-att-disabled="this.state.busy" t-on-click="() => this.save('sell')" t-out="this.state.journal ? 'Sell and Take Payment' : 'Sell on Account'"/>
+                            <div class="d-flex gap-2 mt-2"><button class="btn btn-secondary flex-grow-1" t-att-disabled="this.state.busy" t-on-click="() => this.save('quote')">Save Quotation</button><button class="btn btn-secondary" t-on-click="() => this.clearCart()">Clear</button></div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="scidecs_spare_parts.CounterPart">
+        <div class="o_parts_main">
+            <div class="flex-grow-1 min-w-0">
+                <a href="#" class="o_parts_name" t-on-click.prevent="() => this.openForm('product.product', p.id)"><b t-out="p.code"/> <t t-out="p.name"/></a>
+                <div class="o_parts_sub"><t t-if="p.brand" t-out="p.brand"/><t t-if="p.about"><t t-if="p.brand">, </t><t t-out="p.about"/></t></div>
+                <div class="o_parts_notes">
+                    <span t-if="p.matched" t-out="this.matchText(p)"/>
+                    <span t-if="p.replaced_by" class="o_parts_warn">Replaced by <t t-out="p.replaced_by"/></span>
+                    <span t-if="p.fit === 'universal'">Fits every vehicle</span>
+                    <span t-if="p.fit === 'no'" class="o_parts_warn">Not listed for this vehicle</span>
+                    <span t-if="p.core">Deposit <t t-out="this.money(p.core)"/></span>
+                    <span t-if="p.warranty">Warranty <t t-out="p.warranty"/> months</span>
+                </div>
+            </div>
+            <div class="o_parts_stock"><span t-attf-class="{{p.free gt 0 or !p.stocked ? 'o_parts_yes' : 'o_parts_no'}}" t-out="this.stockText(p)"/><div t-if="p.shelf">Shelf <b t-out="p.shelf"/></div><small t-if="p.away" class="text-muted"><t t-out="this.count(p.away)"/> in other shops</small></div>
+            <b class="o_parts_price" t-out="this.money(p.price)"/>
+            <div class="o_parts_buttons"><button class="btn btn-primary" t-on-click="() => this.add(p)">Add</button><button class="btn btn-secondary" t-on-click="() => this.askLost(p)">Lost Sale</button></div>
+        </div>
+    </t>
+</templates>
