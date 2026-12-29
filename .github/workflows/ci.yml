@@ -70,6 +70,10 @@ jobs:
           pip install -q wheel "setuptools<80"
           pip install -q -r odoo/requirements.txt
           pip install -q websocket-client  # without it Odoo skips browser tests and still reports success
+          pip freeze | grep -iE "^(openpyxl|xlrd|xlsxwriter|websocket-client)="
+      - name: Start Chrome once
+        # Odoo skips a browser test when Chrome needs more than 10 seconds, which the first start on a new machine can.
+        run: time timeout 90 google-chrome --headless --no-sandbox --disable-gpu --dump-dom about:blank
       - name: Install the module and run its tests
         env:
           PGPASSWORD: odoo

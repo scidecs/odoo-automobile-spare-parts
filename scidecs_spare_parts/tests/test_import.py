@@ -3,6 +3,7 @@ import base64
 import csv
 import datetime
 import io
+import sys
 from unittest.mock import patch
 
 import xlsxwriter
@@ -108,8 +109,8 @@ class TestImport(PartsCommon):
         if excel.xlrd_xlsx:
             with patch.object(excel, "openpyxl", None):
                 self._excel_and_csv_agree()
-        # Odoo 18 and later always bring a reader.
-        self.assertTrue(excel.can_read() or compat.ODOO_MAJOR == 17)
+        # Only Odoo 17 on Python 3.12 or later comes without a reader.
+        self.assertTrue(excel.can_read() or (compat.ODOO_MAJOR == 17 and sys.version_info >= (3, 12)))
 
     def test_no_excel_reader(self):
         """Without one, an Excel file gets a clear answer and CSV still works."""
