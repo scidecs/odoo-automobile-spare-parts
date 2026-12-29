@@ -104,6 +104,9 @@ class TestSearch(PartsCommon):
 
     def test_customer_price(self):
         """Customer price levels are Odoo price lists."""
+        # Odoo 17 switches price lists on together with a second currency, which Odoo's own test company has.
+        self.env["res.config.settings"].create({"group_product_pricelist": False}).execute()
+        self.env.invalidate_all()
         self.assertFalse(self.shop.pricelists_on)
         self.shop.action_pricelists_on()
         self.env.invalidate_all()
